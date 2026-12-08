@@ -1,0 +1,40 @@
+flowchart TD
+    subgraph Clients["Presentation Layer (React 19 SPA)"]
+        StudentUI["Student Dashboard & Forms"]
+        StaffUI["Staff Department Queue"]
+        AdminUI["Admin Analytics Dashboard"]
+    end
+
+    subgraph APIClient["HTTP Transport"]
+        Axios["Axios Client (services/api.js)"]
+        BearerHeader["Authorization: Bearer <JWT>"]
+    end
+
+    subgraph Backend["Spring Boot 3.x Backend Application"]
+        SecurityFilter["JwtAuthenticationFilter & Spring Security"]
+        Controllers["REST Controllers Layer"]
+        ServiceLayer["Business Logic & Service Layer"]
+        RoutingEngine["Category Auto-Routing Service"]
+        SchedulerEngine["@Scheduled SLA Escalation Job (01:00 AM)"]
+        FileStoreService["FileStorageService (Uploads Validator)"]
+        JPAStore["Spring Data JPA Repositories"]
+    end
+
+    subgraph Storage["Persistence & File Layer"]
+        MySQL[(MySQL 8.0+ Database)]
+        DiskStore["Local Disk Storage (/uploads)"]
+    end
+
+    StudentUI --> Axios
+    StaffUI --> Axios
+    AdminUI --> Axios
+    Axios --> BearerHeader
+    BearerHeader --> SecurityFilter
+    SecurityFilter --> Controllers
+    Controllers --> ServiceLayer
+    ServiceLayer --> RoutingEngine
+    ServiceLayer --> FileStoreService
+    ServiceLayer --> JPAStore
+    SchedulerEngine --> ServiceLayer
+    FileStoreService --> DiskStore
+    JPAStore <--> MySQL

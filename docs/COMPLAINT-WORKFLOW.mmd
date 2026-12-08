@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> RAISED : Student submits complaint with Category
+    RAISED --> ASSIGNED : Backend auto-routes department (Same Transaction)
+    ASSIGNED --> IN_PROGRESS : Department Staff picks up ticket
+    
+    state IN_PROGRESS {
+        [*] --> TimerStarted : Start SLA calculation clock
+        TimerStarted --> UnderInspection : Staff working on resolution
+    }
+
+    IN_PROGRESS --> RESOLVED : Staff completes resolution & adds remarks
+    IN_PROGRESS --> ESCALATED : Background SLA scanner (In-Progress >= SLA Days)
+    
+    RESOLVED --> FeedbackSubmitted : Student provides 1-5 Star rating & comment
+    FeedbackSubmitted --> [*]
+    
+    ESCALATED --> AdminAction : Admin notified via Alert notification
+    AdminAction --> RESOLVED : Staff/Admin completes resolution
